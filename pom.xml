@@ -61,7 +61,7 @@
                         <id>default-cli</id>
                         <configuration>
                             <mainClass>
-                                ru.kafpin.pin124.taifa_kursr/ru.kafpin.pin124.taifa_kursr.HelloApplication
+                                ru.kafpin.pin124.taifa_kursr/ru.kafpin.pin124.taifa_kursr.gui.MainApplication
                             </mainClass>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>
