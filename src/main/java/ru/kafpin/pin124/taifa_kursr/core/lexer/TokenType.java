@@ -22,7 +22,7 @@ public enum TokenType {
 
     // --- литералы (L) ---
     NUMBER   ,
-    LITERAL  ,
+//    LITERAL  ,
 
     // --- разделители (D) ---
     PLUS        ,

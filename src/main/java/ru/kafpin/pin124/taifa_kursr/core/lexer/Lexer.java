@@ -38,6 +38,9 @@ public class Lexer {
                 if (!first) sb.append('\n');
                 sb.append(l); first = false;
             }
+            if (sb.length() > 0) {
+                sb.append('\n');
+            }
         }
         return sb.toString();
     }

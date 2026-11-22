@@ -4,6 +4,8 @@ import ru.kafpin.pin124.taifa_kursr.core.lexer.Lexer;
 import ru.kafpin.pin124.taifa_kursr.core.lexer.Token;
 import ru.kafpin.pin124.taifa_kursr.core.lexer.Tokenizer;
 import ru.kafpin.pin124.taifa_kursr.core.lexer.tables.ServiceWords;
+import ru.kafpin.pin124.taifa_kursr.core.parser.LLParser;
+import ru.kafpin.pin124.taifa_kursr.core.parser.ParseException;
 
 import java.io.IOException;
 import java.util.List;
@@ -64,6 +66,14 @@ public class MainCLI {
                 lexer.getErrors().forEach(System.out::println);
             }
 
+            System.out.println();
+            System.out.println("=== Шаг 3. Синтаксический анализ (LL) ===");
+            LLParser llParser = new LLParser(tokens);
+            try {
+                llParser.parse();
+            } catch (ParseException e) {
+                System.err.println("Синтаксическая ошибка: " + e.getMessage());
+            }
 
         } catch (IOException e) {
             System.err.println("Ошибка чтения файла: " + e.getMessage());
