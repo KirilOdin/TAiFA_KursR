@@ -5,6 +5,8 @@ import java.util.Locale;
 import java.util.Map;
 
 public class IdentifierTable {
+//    TODO Поиск в массиве по индексу вместо хэша
+
     private final Map<String, Integer> table = new LinkedHashMap<>();
     private int nextNumber = 1;
 

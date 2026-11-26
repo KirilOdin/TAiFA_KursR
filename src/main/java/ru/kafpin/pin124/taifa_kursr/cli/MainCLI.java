@@ -5,6 +5,7 @@ import ru.kafpin.pin124.taifa_kursr.core.lexer.Token;
 import ru.kafpin.pin124.taifa_kursr.core.lexer.Tokenizer;
 import ru.kafpin.pin124.taifa_kursr.core.lexer.tables.ServiceWords;
 import ru.kafpin.pin124.taifa_kursr.core.parser.LLParser;
+import ru.kafpin.pin124.taifa_kursr.core.parser.LRParser;
 import ru.kafpin.pin124.taifa_kursr.core.parser.ParseException;
 
 import java.io.IOException;
@@ -73,6 +74,19 @@ public class MainCLI {
                 llParser.parse();
             } catch (ParseException e) {
                 System.err.println("Синтаксическая ошибка: " + e.getMessage());
+            }
+
+
+            System.out.println();
+            System.out.println("=== Шаг 3. Синтаксический анализ (LR) ===");
+            LRParser lrParser = new LRParser(tokens);
+            try {
+                lrParser.parse();
+                System.out.println("LR-анализ завершён успешно!");
+            } catch (ParseException e) {
+                System.err.println("Синтаксическая ошибка (LR): " + e.getMessage());
+            } catch (Exception e) {
+                System.err.println("Внутренняя ошибка LR-парсера: " + e.getMessage());
             }
 
         } catch (IOException e) {

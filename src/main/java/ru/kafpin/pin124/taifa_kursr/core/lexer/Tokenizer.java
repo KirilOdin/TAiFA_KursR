@@ -5,31 +5,19 @@ import ru.kafpin.pin124.taifa_kursr.core.lexer.tables.IdentifierTable;
 import ru.kafpin.pin124.taifa_kursr.core.lexer.tables.ServiceWords;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 public class Tokenizer {
-
-    public enum Category {
-        T,  // служебное слово (терминал)
-        I,  // идентификатор
-        L,  // литерал (число)
-        D,   // разделитель
-        NL, // конец строки
-        EOF // конец файла
-    }
-
     private final IdentifierTable ids = new IdentifierTable();
 
 
     public List<Token> tokenize(List<Lexer.Lexeme> lexemes) {
         List<Token> tokens = new ArrayList<>();
-//        int literalCounter = 0;
 
         for (Lexer.Lexeme lex : lexemes) {
             switch (lex.kind) {
                 case IDENT -> {
+                    //
                     String lower = lex.value.toLowerCase(Locale.ROOT);
                     if (ServiceWords.isWord(lower)) {
                         // Если это ключевое слово - берем его тип из таблицы

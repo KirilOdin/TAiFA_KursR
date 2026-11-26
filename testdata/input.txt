@@ -1,27 +1,11 @@
-'Dim c as integer, v as byte (комментарий)
 Dim a As Integer, b As Byte
-a = 0
-b = 1
-Do While a < 10 And b <> 0
-    b = b + a
-    a = a + 1
- №   ;
+Dim c As Integer
+a = 3
+b = 2
+Do While a < 10 And b > 0
+    b = a + 3
+    a = b - 1
+
+
+
 Loop
-Dim v _
-    As Integer
-–   —
-sds dsds v fv
-^%
-dim a as integer
-&
-dim b as _
-byte
-' комментарий
-'' {}
-'''
-a = 2
-/
-p = _ 3
--=3__
-y
-{}

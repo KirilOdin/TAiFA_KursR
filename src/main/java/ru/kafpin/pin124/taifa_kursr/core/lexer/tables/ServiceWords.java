@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class ServiceWords {
+//  TODO: реализовать на массивах
 
     public static final Map<String, TokenType> specialWords;
     public static final Map<String, TokenType> specialSymbols;

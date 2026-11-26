@@ -287,7 +287,8 @@ public class LLParser {
 
             spisOperPr();
 
-            match(TokenType.END_STR);
+//            match(TokenType.END_STR);
+            skipNewlines();
             match(TokenType.LOOP);
 //            match(TokenType.END_STR);
 
