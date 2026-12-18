@@ -1604,7 +1604,7 @@ public class LRParser {
         Object top = stackRazbora.peek();
 
         if (top instanceof Token terminal) {
-            if (terminal.type == TokenType.LEFT_PAR) {
+            if (terminal.type == TokenType.RIGHT_PAR) {
                 prived(3, "<лог_кон>");
             } else {
                 throw new ParseException("Строка " + currentToken.line + ": Ошибка в свёртке в состоянии 67");

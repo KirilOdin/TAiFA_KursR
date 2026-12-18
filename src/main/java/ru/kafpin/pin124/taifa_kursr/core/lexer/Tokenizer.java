@@ -10,6 +10,7 @@ import java.util.List;
 public class Tokenizer {
     private final IdentifierTable ids = new IdentifierTable();
 
+    private final List<String> errors = new ArrayList<>();
 
     public List<Token> tokenize(List<Lexer.Lexeme> lexemes) {
         List<Token> tokens = new ArrayList<>();
@@ -17,16 +18,15 @@ public class Tokenizer {
         for (Lexer.Lexeme lex : lexemes) {
             switch (lex.kind) {
                 case IDENT -> {
-                    //
                     String lower = lex.value.toLowerCase(Locale.ROOT);
-                    if (ServiceWords.isWord(lower)) {
+                    if (ServiceWords.isKeyWord(lower)) {
                         // Если это ключевое слово - берем его тип из таблицы
-                        tokens.add(new Token(ServiceWords.getWordType(lower), lower, lex.line));
+                        tokens.add(new Token(ServiceWords.getKeyWordType(lower), lower, lex.line));
                     } else {
                         String normalizedIdent = lower.length() > 20 ? lower.substring(0, 20) : lower;
 
                         // Если это идентификатор - добавляем в таблицу и создаем токен
-                        ids.getOrAdd(lex.value);
+                        ids.getOrAdd(normalizedIdent);
                         tokens.add(new Token(TokenType.IDENTIFIER, normalizedIdent, lex.line));
                     }
                     }
@@ -36,12 +36,18 @@ public class Tokenizer {
                     tokens.add(new Token(TokenType.NUMBER, lex.value, lex.line));
                 }
                 case DELIM -> {
-                    TokenType type = ServiceWords.specialSymbols.get(lex.value);
+                    TokenType type = ServiceWords.getBasicSymbolType(lex.value);
                     if (type != null) {
-                        tokens.add(new Token(type, lex.value, lex.line));  // неизвестный разделитель
+                        tokens.add(new Token(type, lex.value, lex.line));
                     }
                     else {
+                        // неизвестный разделитель
                         //TODO: Ошибка неизвестного разделителя в токенизаторе! Передать в сборщик ошибок?
+
+                        errors.add("Строка " + lex.line + ": неизвестный разделитель '" + lex.value + "'");
+//                        throw new IllegalStateException(
+//                                "Строка " + lex.line + ": разделитель '" + lex.value + "' отсутствует в ServiceWords"
+//                        );
                     }
 
                 }
@@ -57,5 +63,17 @@ public class Tokenizer {
         return tokens;
     }
 
-    public IdentifierTable getIdentifierTable() { return ids; }
+    public IdentifierTable getIdentifierTable() {
+        return ids;
+    }
+
+    public List<String> getErrors() {
+        return errors;
+    }
+
+
+    public void reset() {
+        ids.clear();
+        errors.clear();
+    }
 }

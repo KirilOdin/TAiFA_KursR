@@ -2,6 +2,7 @@ package ru.kafpin.pin124.taifa_kursr.cli;
 
 import ru.kafpin.pin124.taifa_kursr.core.lexer.Lexer;
 import ru.kafpin.pin124.taifa_kursr.core.lexer.Token;
+import ru.kafpin.pin124.taifa_kursr.core.lexer.TokenType;
 import ru.kafpin.pin124.taifa_kursr.core.lexer.Tokenizer;
 import ru.kafpin.pin124.taifa_kursr.core.lexer.tables.ServiceWords;
 import ru.kafpin.pin124.taifa_kursr.core.parser.LLParser;
@@ -46,18 +47,42 @@ public class MainCLI {
 
             System.out.println("Справка! (или отладка)");
             System.out.println("=== Таблица служебных слов (T) ===");
-            ServiceWords.specialWords.forEach((word, type) ->
-                    System.out.printf("%-10s %s%n", type, word));
-
+            String[] kWs = ServiceWords.getKeywords();
+            TokenType[] kWsType = ServiceWords.getKeywordTypes();
+            int lenKWs = kWs.length;
+            for (int j = 0; j < lenKWs; j++) {
+                System.out.printf("%-10s %s%n", kWsType[j], kWs[j]);
+            }
             System.out.println();
+
+
             System.out.println("=== Таблица разделителей (D) ===");
-            ServiceWords.specialSymbols.forEach((sym, num) ->
-                    System.out.printf("%-10s %s%n", num, sym));
+            String[] bSs = ServiceWords.getSymbols();
+            TokenType[] bSsType = ServiceWords.getSymbolTypes();
+            int lenBSs = bSs.length;
+            for (int j = 0; j < lenBSs; j++) {
+                System.out.printf("%-10s %s%n", bSsType[j], bSs[j]);
+            }
+//            ServiceWords.specialWords.forEach((word, type) ->
+//                    System.out.printf("%-10s %s%n", type, word));
+//
+//            System.out.println();
+//            ServiceWords.specialSymbols.forEach((sym, num) ->
+//                    System.out.printf("%-10s %s%n", num, sym));
 
             System.out.println();
             System.out.println("=== Таблица идентификаторов (I) ===");
-            tokenizer.getIdentifierTable().getTable()
-                    .forEach((name, n) -> System.out.printf("i%-4d %s%n", n, name));
+//            tokenizer.getIdentifierTable().getTable()
+//                    .forEach((name, n) -> System.out.printf("i%-4d %s%n", n, name));
+
+            String[] idTable = tokenizer.getIdentifierTable().getIdentTable();
+            if (idTable.length == 0) {
+                System.out.println("(Таблица идентификаторов пуста!)");
+            } else {
+                for (int j = 0; j < idTable.length; j++) {
+                    System.out.printf("i%-4d %s%n", j + 1, idTable[j]);
+                }
+            }
 
 
 
@@ -65,6 +90,10 @@ public class MainCLI {
                 System.out.println();
                 System.out.println("=== Ошибки ===");
                 lexer.getErrors().forEach(System.out::println);
+
+                System.err.println("Трансляция прервана из-за лексических ошибок.");
+                //TODO: что-нибудь придумать для интерфейса
+                return;
             }
 
             System.out.println();
@@ -75,6 +104,7 @@ public class MainCLI {
             } catch (ParseException e) {
                 System.err.println("Синтаксическая ошибка: " + e.getMessage());
             }
+
 
 
             System.out.println();

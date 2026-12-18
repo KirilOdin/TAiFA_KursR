@@ -1,11 +1,6 @@
-Dim a As Integer, b As Byte
-Dim c As Integer
-a = 3
-b = 2
-Do While a < 10 And b > 0
-    b = a + 3
-    a = b - 1
-
-
-
+Dim a As Integer, b As Integer
+a = 0
+b = 0
+Do While a < b and  a = 0
+    a = a + 1
 Loop

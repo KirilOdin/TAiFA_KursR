@@ -43,4 +43,6 @@ public enum TokenType {
     END_STR  ,
     END_FILE ,
     COMMENT
+
+    //TODO: Добавить ТипТокена для нетерминалов?
 }
