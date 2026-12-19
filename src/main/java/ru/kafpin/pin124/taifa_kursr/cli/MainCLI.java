@@ -1,5 +1,6 @@
 package ru.kafpin.pin124.taifa_kursr.cli;
 
+import ru.kafpin.pin124.taifa_kursr.core.codegen.CodeGenerator;
 import ru.kafpin.pin124.taifa_kursr.core.lexer.Lexer;
 import ru.kafpin.pin124.taifa_kursr.core.lexer.Token;
 import ru.kafpin.pin124.taifa_kursr.core.lexer.TokenType;
@@ -100,10 +101,12 @@ public class MainCLI {
             System.out.println();
             System.out.println("=== Шаг 3. Синтаксический анализ (LL) ===");
             LLParser llParser = new LLParser(tokens);
+            boolean syntaxOk = true;
             try {
                 llParser.parse();
             } catch (ParseException e) {
                 System.err.println("Синтаксическая ошибка: " + e.getMessage());
+                syntaxOk = false;
             }
 
 
@@ -116,8 +119,15 @@ public class MainCLI {
                 System.out.println("LR-анализ завершён успешно!");
             } catch (ParseException e) {
                 System.err.println("Синтаксическая ошибка (LR): " + e.getMessage());
+                syntaxOk = false;
             } catch (Exception e) {
                 System.err.println("Внутренняя ошибка LR-парсера: " + e.getMessage());
+            }
+
+
+            if (!syntaxOk) {
+                System.err.println("Трансляция прервана из-за синтаксической ошибки.");
+                return;
             }
 
 
@@ -141,6 +151,19 @@ public class MainCLI {
                 System.out.println("(пусто)");
             } else {
                 sem.getMatrix().forEach(System.out::println);
+            }
+
+
+            System.out.println();
+            System.out.println("=== Шаг 5. Генерация кода ===");
+//            SemanticAnalyzer sem = llParser.getSemanticAnalyzer();
+
+            if (sem.getErrors().isEmpty()) {
+                CodeGenerator codeGen = new CodeGenerator();
+                codeGen.generate(sem.getMatrix(), sem);
+                codeGen.getCode().forEach(System.out::println);
+            } else {
+                System.out.println("Генерация кода пропущена из-за семантических ошибок.");
             }
 
         } catch (IOException e) {

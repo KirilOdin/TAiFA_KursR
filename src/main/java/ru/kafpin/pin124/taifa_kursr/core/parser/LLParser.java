@@ -1,6 +1,6 @@
 package ru.kafpin.pin124.taifa_kursr.core.parser;
 
-import ru.kafpin.pin124.taifa_kursr.core.codegen.CodeGenerator;
+//import ru.kafpin.pin124.taifa_kursr.core.codegen.CodeGenerator;
 import ru.kafpin.pin124.taifa_kursr.core.lexer.Token;
 import ru.kafpin.pin124.taifa_kursr.core.lexer.TokenType;
 import ru.kafpin.pin124.taifa_kursr.core.semantic.SemanticAnalyzer;
@@ -13,7 +13,7 @@ public class LLParser {
     private int currentIndex = 0;
     private Token currentToken;
     private final SemanticAnalyzer semantic = new SemanticAnalyzer();
-    private final CodeGenerator codeGen = new CodeGenerator();
+//    private final CodeGenerator codeGen = new CodeGenerator();
     public LLParser(List<Token> tokens){
         this.tokens = tokens;
         if (tokens.isEmpty()){
@@ -343,28 +343,43 @@ public class LLParser {
     //  13.
     //  <цикл>	::= do while [Д14] <лог_выр> # [Д15] <спис_опер> [Д16] # loop [Д17]
     private void cyclePr(){
-            match(TokenType.DO);
-            match(TokenType.WHILE);
+        match(TokenType.DO);
+        match(TokenType.WHILE);
 
-            logVyrPr();
+        // [Д14] метка начала цикла
+        String labelStart = semantic.newLabel("L_start");
+        semantic.emitLabel(labelStart);
 
-            semantic.finishExpression();     // свернуть оставшиеся операторы условия
-            semantic.popLastResult();        // забрать результат условия (пока не используется)
+        logVyrPr();
 
-            match(TokenType.END_STR);
+        semantic.finishExpression();     // свернуть оставшиеся операторы условия
+        String condResult = semantic.popLastResult();      // забрать результат условия
 
-            spisOperPr();
 
-//            match(TokenType.END_STR);
-            skipNewlines();
-            match(TokenType.LOOP);
-//            match(TokenType.END_STR);
+        // [Д15] условный переход, если условие ложно
+        String labelEnd = semantic.newLabel("L_end");
+        semantic.generateConditionalJump(condResult, labelEnd);
+
+        match(TokenType.END_STR);
+
+        spisOperPr();
+
+        // [Д16] безусловный переход назад
+        semantic.generateJump(labelStart);
+
+//        match(TokenType.END_STR);
+        skipNewlines();
+        match(TokenType.LOOP);
+//        match(TokenType.END_STR);
 
 
 //            throw new ParseException(String.format(
 //                    "Строка %d: Ожидалось ключевое слово do, а встретился %s ('%s')",
 //                    currentToken.line, currentToken.type, currentToken.value
 //            ));
+
+        // [Д17] метка конца цикла
+        semantic.emitLabel(labelEnd);
     }
 
 
@@ -468,8 +483,10 @@ public class LLParser {
     //  <лог_кон>	::= false [Д22]
     private void logKonPr(){
         if (currentToken.type == TokenType.LEFT_PAR){
+            semantic.openParen();
             match(TokenType.LEFT_PAR);
             logVyrPr();
+            semantic.closeParen();
             match(TokenType.RIGHT_PAR);
         } else if (currentToken.type == TokenType.IDENTIFIER) {
             semantic.proverkaObyavPerem(currentToken.value, currentToken.line); // [Д12]

@@ -2,7 +2,7 @@ package ru.kafpin.pin124.taifa_kursr.core.semantic;
 
 public class Triad {
     // Поля для матрицы арифм-го + лог-го оператора: Операция, Операнд №1, Операнд №2
-    // TODO: хранение
+    // TODO: хранение оставить таким?
     public int index;
     public String operation;
     public String op1;

@@ -31,30 +31,61 @@ public class SemanticAnalyzer {
     private final List<String> warnings = new ArrayList<>();
 
 
+    private int labelCounter = 0;
+
+
     /*
-    [Д1] -> startProgram()
-    [Д2] -> finishProgram()
-    [Д3] -> пустая метка
-    [Д4] -> реализация в парсере - peremPr()
-    [Д5] -> obyavPerem()
-    [Д6] -> реализация в парсере - typePr()
-    [Д7] -> реализация в парсере - typePr()
-    [Д8] -> proverkaObyavPerem()
-    [Д9] ->
-    [Д10] -> obrabOperator()
-    [Д11] ->
-    [Д12] -> proverkaObyavPerem() +
-    [Д13] ->
-    [Д14] ->
-    [Д15] ->
-    [Д16] ->
-    [Д17] ->
-    [Д18] ->
-    [Д19] ->
-    [Д20] ->
-    [Д21] ->
-    [Д22] ->
-    */
+    Карта меток семантического анализа (СУ-перевод).
+
+    [Д1]  -> startProgram() — начало <программа>: сброс matrix, triadCounter,
+        labelCounter, стеков операндов/операторов, таблицы символов, errors, warnings
+
+    [Д2]  -> finishProgram() — конец <программа>: проверка пустоты стеков
+        выражений, сбор warnings о неиспользуемых переменных
+
+    [Д3]  -> пустая метка — не используется
+        (после отказа от const / Dim a,b,c as Integer (не позволяет текущая грамматика))
+
+    [Д4]  -> реализация в парсере — peremPr(): сохранение idToken (имя + строка)
+
+    [Д5]  -> obyavPerem() — регистрация переменной: проверка дубликата, VariableInfo, slotIndex
+
+    [Д6]  -> реализация в парсере — typePr(): return "integer"
+
+    [Д7]  -> реализация в парсере — typePr(): return "byte"
+
+    [Д8]  -> proverkaObyavPerem() — проверка объявленности переменной (присваивание), isUsed = true
+
+    [Д9]  -> prisvZnach() <= finishExpression() + popLastResult() + триада (=, id, result);
+        проверка byte при необходимости
+
+    [Д10] -> obrabOperator(op) — арифметический оператор в стек операторов (с учётом приоритетов)
+
+    [Д11] -> obrabOperator("uminus") в vyrazhPr() — унарный минус; generateTriad() обрабатывает "uminus" как унарный
+
+    [Д12] -> proverkaObyavPerem() + obrabOperand() — id в <знач> и <лог_кон>: проверка объявленности + операнд в стек
+
+    [Д13] -> obrabOperand() — lit (число) в <знач> и <лог_кон>
+
+    [Д14] -> (отложено до codegen) newLabel("L_start") + emitLabel()
+    [Д15] -> (отложено до codegen) generateConditionalJump(cond, labelEnd)
+    [Д16] -> (отложено до codegen) generateJump(labelStart)
+    [Д17] -> (отложено до codegen) emitLabel(labelEnd)
+
+    [Д18] -> obrabOperator("xor"/"or") в logVyrHvostPr()
+
+    [Д19] -> obrabOperator("and") в logTermHvostPr()
+
+    [Д20] -> obrabOperator(op) в opSrPr() — оператор сравнения
+
+    [Д21] -> obrabOperator("not") в logOpPr() — унарный not
+
+    [Д22] -> obrabOperand("1"/"0") в logKonPr() — true / false
+
+    Приоритеты (getPriority):
+        or, xor = 2; and = 3; not = 4; сравнения = 5;
+        + - = 6; mod = 7; \ = 8; * = 9; uminus = 10.
+*/
 
 
     // [Д1] - начало <программа>
@@ -62,6 +93,7 @@ public class SemanticAnalyzer {
     public void startProgram() {
         matrix.clear();
         triadCounter = 0;
+        labelCounter = 0;
         stackOperands.clear();
         stackOperators.clear();
 //        peremsTable.clear();
@@ -126,7 +158,7 @@ public class SemanticAnalyzer {
 //        }
 //    }
 
-    // [Д5] - начало <программа>
+    // [Д5]
     public void obyavPerem(String name, String type, int line) {
         if (findByName(name) != null) {
             errors.add("Строка " + line + ": Переменная '" + name + "' уже объявлена");
@@ -161,12 +193,12 @@ public class SemanticAnalyzer {
 
 
 
-    // [Д9]
+    // [Д12], [Д13], [Д22]
     public void obrabOperand(String operand) {
         stackOperands.push(operand);
     }
 
-    // [Д9] ‒ Сгенерировать триаду присваивания (:=, Результат, id)
+    // [Д10], [Д11], [Д18], [Д19], [Д20], [Д21]
     public void obrabOperator(String operator) {
         while (!stackOperators.isEmpty() && getPriority(stackOperators.peek()) >= getPriority(operator)) {
             String topOp = stackOperators.pop();
@@ -200,7 +232,8 @@ public class SemanticAnalyzer {
             String arg1 = stackOperands.pop();
             matrix.add(new Triad(triadCounter, op, arg1, arg2));
         }
-        stackOperands.push(String.valueOf(triadCounter++));
+//        stackOperands.push(String.valueOf(triadCounter++));
+        stackOperands.push("$" + triadCounter++);
     }
 
 //    private int getPriority(String op) {
@@ -305,11 +338,41 @@ public class SemanticAnalyzer {
         return stackOperands.isEmpty() ? "0" : stackOperands.pop();
     }
 
+    // [Д9]
     public void prisvZnach(String id, int line) {
         finishExpression();
         String result = popLastResult();
-        matrix.add(new Triad(triadCounter++, "=", id, result));
+        matrix.add(new Triad(triadCounter++, ":=", id, result));
     }
 
+    public void openParen() {
+        stackOperators.push("(");
+    }
+
+    public void closeParen() {
+        while (!stackOperators.isEmpty() && !stackOperators.peek().equals("(")) {
+            generateTriad(stackOperators.pop());
+        }
+        if (!stackOperators.isEmpty()) {
+            stackOperators.pop(); // удалить "("
+        }
+    }
+
+    public String newLabel(String prefix) {
+        return prefix + "_" + (++labelCounter);
+    }
+    public void emitLabel(String label) {
+        matrix.add(new Triad(triadCounter++, "label", label, "_"));
+    }
+    public void generateJump(String label) {
+        matrix.add(new Triad(triadCounter++, "jmp", label, "_"));
+    }
+    public void generateConditionalJump(String cond, String label) {
+        matrix.add(new Triad(triadCounter++, "jmpf", cond, label));
+    }
+
+    public int getFirstFreeSlot() {
+        return nextSlot; // после N объявлений = N + 1
+    }
 
 }
