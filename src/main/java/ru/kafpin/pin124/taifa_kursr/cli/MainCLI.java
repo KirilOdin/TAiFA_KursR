@@ -8,6 +8,7 @@ import ru.kafpin.pin124.taifa_kursr.core.lexer.tables.ServiceWords;
 import ru.kafpin.pin124.taifa_kursr.core.parser.LLParser;
 import ru.kafpin.pin124.taifa_kursr.core.parser.LRParser;
 import ru.kafpin.pin124.taifa_kursr.core.parser.ParseException;
+import ru.kafpin.pin124.taifa_kursr.core.semantic.SemanticAnalyzer;
 
 import java.io.IOException;
 import java.util.List;
@@ -117,6 +118,29 @@ public class MainCLI {
                 System.err.println("Синтаксическая ошибка (LR): " + e.getMessage());
             } catch (Exception e) {
                 System.err.println("Внутренняя ошибка LR-парсера: " + e.getMessage());
+            }
+
+
+            System.out.println();
+            System.out.println("=== Шаг 4. Семантический анализ (LL) ===");
+
+            SemanticAnalyzer sem = llParser.getSemanticAnalyzer();
+
+            if (!sem.getErrors().isEmpty()) {
+                System.out.println("=== Семантические ошибки ===");
+                sem.getErrors().forEach(System.out::println);
+            }
+
+            if (!sem.getWarnings().isEmpty()) {
+                System.out.println("=== Предупреждения ===");
+                sem.getWarnings().forEach(System.out::println);
+            }
+
+            System.out.println("=== Матрица триад ===");
+            if (sem.getMatrix().isEmpty()) {
+                System.out.println("(пусто)");
+            } else {
+                sem.getMatrix().forEach(System.out::println);
             }
 
         } catch (IOException e) {

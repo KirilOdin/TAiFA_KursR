@@ -53,26 +53,35 @@ public class LLParser {
             advance();
         }
     }
+
+
     public void parse() {
+
+        semantic.startProgram(); // [Д1]
+
         skipNewlines();
         programPr();
         skipNewlines();
+
+        // match ($)
         if (currentToken.type != TokenType.END_FILE) {
             throw new ParseException("Строка " + currentToken.line + ": Ожидался символ конца файла.");
         }
         System.out.println("Синтаксический анализ (LL) завершён успешно!");
 
+        semantic.finishProgram(); // [Д2]
+
     }
 
 // -------------------
     //  1.
-    //  <программа> 	::= <спис_опис> [Д1] # <спис_опер> # $ [Д2]
+    //  <программа> 	::= [Д1] <спис_опис> # <спис_опер> # $ [Д2]
     private void programPr() {
         spisOpisPr();
         match(TokenType.END_STR);
         spisOperPr();
         match(TokenType.END_STR);
-//        match(TokenType.END_FILE); <- в parse()
+//        match(TokenType.END_FILE); <- вынести в parse()?
 
     }
 
@@ -138,27 +147,38 @@ public class LLParser {
     //  <перем> 	::= id [Д4] as <тип> [Д5]
     private void peremPr() {
 
-        Token idToken = currentToken;
+        Token idToken = currentToken; // <- [Д4]
+        // Сохранить имя переменной
+
         match(TokenType.IDENTIFIER);
         match(TokenType.AS);
 
+
 //        String type = (currentToken.type == TokenType.INTEGER) ? "integer" : "byte";
 //        match(currentToken.type);
-        typePr();
+//        typePr();
 
-        // [Д5] ‒ Добавить переменную в таблицу символов с полученным типом (integer/byte).
-//        semantic.obyavPereps(idToken.value, type, idToken.line);
+
+        String type = typePr(); //  <- [Д6]/[Д7]
+
+        // [Д5] ‒ переход по нетерминалу <тип>, соотвествующие действия для приведения.
+        // Добавить переменную в таблицу символов с полученным типом (integer/byte).
+        semantic.obyavPerem(idToken.value, type, idToken.line);
     }
 
 // -------------------
     //  6.
     //  <тип>	::= integer [Д6]
     //  <тип>	::= byte    [Д7]
-    private void typePr(){
+    private String typePr(){
         if (currentToken.type == TokenType.INTEGER) {
             advance();
+            return "integer";          // [Д6]
+            // [Д6] ‒ тип для инициализации = integer. Установить текущий тип данных.
         } else if (currentToken.type == TokenType.BYTE) {
             advance();
+            return "byte";             // [Д7]
+            // [Д7] ‒ тип для инициализации = byte. Установить текущий тип данных.
         } else {
             throw new ParseException(String.format(
                     "Строка %d: Ожидался тип integer или byte, а встретился %s",
@@ -221,7 +241,7 @@ public class LLParser {
         match(TokenType.IDENTIFIER);
 
         // [Д8] ‒ Проверка: объявлена ли переменная?
-//        semantic.proverkaObyavPerem(idToken.value, idToken.line);
+        semantic.proverkaObyavPerem(idToken.value, idToken.line);
         match(TokenType.EQUAL);
         vyrazhPr();
 
@@ -230,6 +250,7 @@ public class LLParser {
 //        semantic.obrabOperand(idToken.value);
 //        semantic.obrabOperator("=");
 //        semantic.finishExpression();
+        semantic.prisvZnach(idToken.value, idToken.line);
     }
 
 // -------------------
@@ -238,6 +259,7 @@ public class LLParser {
     //  <выраж>	::= <знач> [Д10] <выр_хвост>	<- id lit
     private void vyrazhPr() {
         if (currentToken.type == TokenType.MINUS) {
+            semantic.obrabOperator("uminus"); // [Д11]
             match(TokenType.MINUS);
             znachPr();
         } else if (currentToken.type == TokenType.IDENTIFIER || currentToken.type == TokenType.NUMBER) {
@@ -275,7 +297,7 @@ public class LLParser {
     //  <арифм_оп> 	::= mod
     private void arifmOpPr(){
         // [Д10] Положить в стек оператор.
-//        semantic.obrabOperator(currentToken.value);
+        semantic.obrabOperator(currentToken.value);
         if (currentToken.type == TokenType.PLUS){
             match(TokenType.PLUS);
         } else if (currentToken.type == TokenType.MINUS) {
@@ -301,12 +323,12 @@ public class LLParser {
     private void znachPr() {
         if (currentToken.type == TokenType.IDENTIFIER) {
             // [Д12] Проверка: объявлена ли? + Положить в стек.
-//            semantic.proverkaObyavPerem(currentToken.value, currentToken.line);
-//            semantic.obrabOperand(currentToken.value);
+            semantic.proverkaObyavPerem(currentToken.value, currentToken.line);
+            semantic.obrabOperand(currentToken.value);
             match(TokenType.IDENTIFIER);
         } else if (currentToken.type == TokenType.NUMBER) {
             // [Д13] Положить число в стек операндов.
-//            semantic.obrabOperand(currentToken.value);
+            semantic.obrabOperand(currentToken.value);
             match(TokenType.NUMBER);
         } else {
             throw new ParseException(String.format(
@@ -325,6 +347,9 @@ public class LLParser {
             match(TokenType.WHILE);
 
             logVyrPr();
+
+            semantic.finishExpression();     // свернуть оставшиеся операторы условия
+            semantic.popLastResult();        // забрать результат условия (пока не используется)
 
             match(TokenType.END_STR);
 
@@ -356,10 +381,12 @@ public class LLParser {
     //  <лог_выр_хв>	::= ε
     private void logVyrHvostPr(){
         if (currentToken.type == TokenType.XOR) {
+            semantic.obrabOperator("xor"); // [Д18]
             match(TokenType.XOR);
             logTermPr();
             logVyrHvostPr();
         } else if (currentToken.type == TokenType.OR) {
+            semantic.obrabOperator("or");  // [Д18]
             match(TokenType.OR);
             logTermPr();
             logVyrHvostPr();
@@ -389,6 +416,7 @@ public class LLParser {
     //  <лог_терм_хвост>	::= ε
     private void logTermHvostPr(){
         if (currentToken.type == TokenType.AND) {
+            semantic.obrabOperator("and"); // [Д19]
             match(TokenType.AND);
             logFactPr();
             logTermHvostPr();
@@ -424,6 +452,7 @@ public class LLParser {
     //  <лог_оп>	::= <лог_кон>
     private void logOpPr(){
         if (currentToken.type == TokenType.NOT) {
+            semantic.obrabOperator("not"); // [Д21]
             match(TokenType.NOT);
         }
         logKonPr();
@@ -443,12 +472,17 @@ public class LLParser {
             logVyrPr();
             match(TokenType.RIGHT_PAR);
         } else if (currentToken.type == TokenType.IDENTIFIER) {
+            semantic.proverkaObyavPerem(currentToken.value, currentToken.line); // [Д12]
+            semantic.obrabOperand(currentToken.value);                          // [Д12]
             match(TokenType.IDENTIFIER);
         } else if (currentToken.type == TokenType.NUMBER) {
+            semantic.obrabOperand(currentToken.value);                          // [Д13]
             match(TokenType.NUMBER);
         } else if (currentToken.type == TokenType.TRUE) {
+            semantic.obrabOperand("1");                                         // [Д22]
             match(TokenType.TRUE);
         } else if (currentToken.type == TokenType.FALSE) {
+            semantic.obrabOperand("0");                                         // [Д22]
             match(TokenType.FALSE);
         } else {
             throw new ParseException(String.format(
@@ -468,6 +502,7 @@ public class LLParser {
     //  <оп_ср>	::= >=
     //  <оп_ср>	::= <=
     private void opSrPr(){
+        semantic.obrabOperator(currentToken.value); // [Д20]
         if (currentToken.type == TokenType.EQUAL){
             match(TokenType.EQUAL);
         } else if (currentToken.type == TokenType.NOT_EQUAL) {
@@ -488,4 +523,9 @@ public class LLParser {
             ));
         }
     }
+
+    public SemanticAnalyzer getSemanticAnalyzer() {
+        return semantic;
+    }
+
 }
