@@ -1,0 +1,4 @@
+Dim abcdefabcdefabcdefabcdef as Integer
+
+abcdefabcdefabcdefabcdef = 20
+abcdefabcdefabcdefabcdefffdfd = 5

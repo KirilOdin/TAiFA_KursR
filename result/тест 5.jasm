@@ -1,0 +1,33 @@
+L_start_1:
+iload 1
+bipush 10
+if_icmplt L_true_0
+iconst_0
+goto L_end_1
+L_true_0:
+iconst_1
+L_end_1:
+istore 4
+iload 2
+bipush 0
+if_icmpne L_true_2
+iconst_0
+goto L_end_3
+L_true_2:
+iconst_1
+L_end_3:
+istore 5
+iload 4
+iload 5
+iand
+istore 6
+iload 6
+ifeq L_end_2
+iload 1
+bipush 2
+iadd
+istore 8
+iload 8
+istore 1
+goto L_start_1
+L_end_2:

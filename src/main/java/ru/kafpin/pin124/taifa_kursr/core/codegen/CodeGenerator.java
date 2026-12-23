@@ -104,6 +104,11 @@ public class CodeGenerator {
                 }
                 case ":=" -> {
                     load(t.op2, semantic);
+                    VariableInfo target = semantic.findByName(t.op1);
+                    if (target != null && "byte".equals(target.type)) {
+                        addStr("sipush 255");
+                        addStr("iand");
+                    }
                     addStr("istore " + slotOf(t.op1, semantic));
                 }
                 case "<", ">", "=", "<>", ">=", "<=" -> generateComparison(t, semantic);

@@ -1,0 +1,5 @@
+Dim a As Integer
+a = 0
+Do While a + 1 < 10
+    a = a + 1
+Loop

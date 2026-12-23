@@ -342,6 +342,22 @@ public class SemanticAnalyzer {
     public void prisvZnach(String id, int line) {
         finishExpression();
         String result = popLastResult();
+
+        // --- статическая проверка для byte ---
+            VariableInfo target = findByName(id);
+        if (target != null && "byte".equals(target.type)) {
+            try {
+                int v = Integer.parseInt(result);
+                if (v > 255) {
+                    errors.add("Строка " + line + ": значение " + v
+                            + " не влезает в byte (переменная '" + id + "')");
+                }
+            } catch (NumberFormatException ignored) {
+                // result — не литерал (переменная или $N): значение неизвестно,
+                // проверка уходит в рантайм (маска в CodeGenerator)
+            }
+        }
+
         matrix.add(new Triad(triadCounter++, ":=", id, result));
     }
 

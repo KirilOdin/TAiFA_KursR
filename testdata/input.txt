@@ -1,6 +1,6 @@
 Dim a As Integer, b As Integer
 a = 0
 b = 0
-Do While a < b and or a = 0
+Do While a < b and a = 0
     a = a + 1
 Loop

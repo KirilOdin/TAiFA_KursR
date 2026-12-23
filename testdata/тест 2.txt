@@ -1,0 +1,9 @@
+Dim a As Integer, b As Integer, c As Integer
+a = 1
+b = 0
+c = 5
+Do While not (a > 0 or b = 0) and (c >= 5 xor a < 0)
+    c = c - 1
+Loop
+
+

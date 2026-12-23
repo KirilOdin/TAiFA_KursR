@@ -1,0 +1,9 @@
+Dim a As Integer
+a = -9
+a = a + _
+	2
+a = a * _
+3
+a = a \ _
+2
+a = a mod _	 4

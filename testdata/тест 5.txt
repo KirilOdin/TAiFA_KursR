@@ -1,0 +1,5 @@
+Dim a As Integer, b As Byte
+Do While a < 10 And _
+          b <> 0
+
+Loop

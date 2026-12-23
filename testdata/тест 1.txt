@@ -1,0 +1,10 @@
+Dim i As Integer, j As Integer
+i = 0
+j = 0
+Do While i < 3
+    j = 0
+    Do While (j < 3) and (i <> j)
+        j = j + 1
+    Loop
+    i = i + 1
+Loop

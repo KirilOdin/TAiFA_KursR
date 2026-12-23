@@ -67,7 +67,7 @@ public class LLParser {
         if (currentToken.type != TokenType.END_FILE) {
             throw new ParseException("Строка " + currentToken.line + ": Ожидался символ конца файла.");
         }
-        System.out.println("Синтаксический анализ (LL) завершён успешно!");
+//        System.out.println("Синтаксический анализ (LL) завершён успешно!");
 
         semantic.finishProgram(); // [Д2]
 

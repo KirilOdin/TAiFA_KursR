@@ -1,0 +1,4 @@
+Dim a As Integer
+a = 0
+Do While a < 5
+    a = a + 1

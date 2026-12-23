@@ -1,0 +1,5 @@
+Dim a As Integer
+a = 1
+Do While true
+    a = 2
+Loop

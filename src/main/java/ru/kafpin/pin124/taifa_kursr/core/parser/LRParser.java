@@ -4,6 +4,7 @@ import ru.kafpin.pin124.taifa_kursr.core.lexer.Token;
 import ru.kafpin.pin124.taifa_kursr.core.lexer.TokenType;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
@@ -25,16 +26,36 @@ public class LRParser {
         }
     }
 
+    private static final int MAX_STEPS = 10_000;
+
+    private final List<String> trace = new ArrayList<>();
+    private int steps = 0;
+    private boolean traceEnabled = false;
+
+    public void setTraceEnabled(boolean enabled) { this.traceEnabled = enabled; }
+    public List<String> getTrace() { return trace; }
+    public int getSteps() { return steps; }
+
+    private void trace(String action) {
+        if (!traceEnabled) return;
+        Object top = stackRazbora.isEmpty() ? "ε" : stackRazbora.peek();
+        trace.add(String.format("шаг %d: state=%s, top=%s, token=%s → %s",
+                steps, stackSost.peek(), top, currentToken == null ? "?" : currentToken.value, action));
+    }
+
     private void sdvig() {
+        trace("SHIFT '" + currentToken.value + "'");
         stackRazbora.push(currentToken);
         nextToken();
     }
 
     private void perehod(int sost) {
+        trace("GOTO " + sost);
         stackSost.push(sost);
     }
 
     private void prived(int count, String nonTerminalName) {
+        trace("REDUCE(" + count + ") → " + nonTerminalName);
         for (int i = 0; i < count; i++) {
             stackSost.pop();
             stackRazbora.pop();
@@ -63,6 +84,10 @@ public class LRParser {
         stackSost.push(0);
 
         while (!isAccepted) {
+            if (++steps > MAX_STEPS) {
+                throw new ParseException("LR: превышено максимальное число шагов (" + MAX_STEPS +
+                        "), возможное зацикливание. state=" + stackSost.peek());
+            }
             int currentState = stackSost.peek();
             switch (currentState) {
                 case 0 -> state0();

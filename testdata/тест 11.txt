@@ -1,0 +1,2 @@
+DIM A as INTEGER
+ a = 5

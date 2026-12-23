@@ -1,0 +1,128 @@
+=== Лексемы ===
+1    IDENT    Dim          строка 1
+2    IDENT    a            строка 1
+3    IDENT    As           строка 1
+4    IDENT    Integer      строка 1
+5    DELIM    ,            строка 1
+6    IDENT    b            строка 1
+7    IDENT    As           строка 1
+8    IDENT    Integer      строка 1
+9    NEWLINE  \n           строка 1
+10   IDENT    a            строка 2
+11   DELIM    =            строка 2
+12   LITERAL  0            строка 2
+13   NEWLINE  \n           строка 2
+14   IDENT    b            строка 3
+15   DELIM    =            строка 3
+16   LITERAL  0            строка 3
+17   NEWLINE  \n           строка 3
+18   IDENT    Do           строка 4
+19   IDENT    While        строка 4
+20   IDENT    a            строка 4
+21   DELIM    <            строка 4
+22   IDENT    b            строка 4
+23   IDENT    and          строка 4
+24   IDENT    a            строка 4
+25   DELIM    =            строка 4
+26   LITERAL  0            строка 4
+27   NEWLINE  \n           строка 4
+28   IDENT    a            строка 5
+29   DELIM    =            строка 5
+30   IDENT    a            строка 5
+31   DELIM    +            строка 5
+32   LITERAL  1            строка 5
+33   NEWLINE  \n           строка 5
+34   IDENT    Loop         строка 6
+35   NEWLINE  \n           строка 6
+36   EOF      <EOF>        строка 7
+=== Токены ===
+DIM (dim       ) строка 1
+IDENTIFIER (a         ) строка 1
+AS (as        ) строка 1
+INTEGER (integer   ) строка 1
+COMMA (,         ) строка 1
+IDENTIFIER (b         ) строка 1
+AS (as        ) строка 1
+INTEGER (integer   ) строка 1
+END_STR (\n        ) строка 1
+IDENTIFIER (a         ) строка 2
+EQUAL (=         ) строка 2
+NUMBER (0         ) строка 2
+END_STR (\n        ) строка 2
+IDENTIFIER (b         ) строка 3
+EQUAL (=         ) строка 3
+NUMBER (0         ) строка 3
+END_STR (\n        ) строка 3
+DO (do        ) строка 4
+WHILE (while     ) строка 4
+IDENTIFIER (a         ) строка 4
+LESS_THAN (<         ) строка 4
+IDENTIFIER (b         ) строка 4
+AND (and       ) строка 4
+IDENTIFIER (a         ) строка 4
+EQUAL (=         ) строка 4
+NUMBER (0         ) строка 4
+END_STR (\n        ) строка 4
+IDENTIFIER (a         ) строка 5
+EQUAL (=         ) строка 5
+IDENTIFIER (a         ) строка 5
+PLUS (+         ) строка 5
+NUMBER (1         ) строка 5
+END_STR (\n        ) строка 5
+LOOP (loop      ) строка 6
+END_STR (\n        ) строка 6
+END_FILE (<EOF>     ) строка 7
+=== Матрица триад ===
+0: (:=, a, 0)
+1: (:=, b, 0)
+2: (label, L_start_1, _)
+3: (<, a, b)
+4: (=, a, 0)
+5: (and, $3, $4)
+6: (jmpf, $5, L_end_2)
+7: (+, a, 1)
+8: (:=, a, $7)
+9: (jmp, L_start_1, _)
+10: (label, L_end_2, _)
+=== Таблица символов ===
+a          integer  строка 1   слот 1   использована
+b          integer  строка 1   слот 2   использована
+=== Сгенерированный код ===
+bipush 0
+istore 1
+bipush 0
+istore 2
+L_start_1:
+iload 1
+iload 2
+if_icmplt L_true_0
+iconst_0
+goto L_end_1
+L_true_0:
+iconst_1
+L_end_1:
+istore 6
+iload 1
+bipush 0
+if_icmpeq L_true_2
+iconst_0
+goto L_end_3
+L_true_2:
+iconst_1
+L_end_3:
+istore 7
+iload 6
+iload 7
+iand
+istore 8
+iload 8
+ifeq L_end_2
+iload 1
+bipush 1
+iadd
+istore 10
+iload 10
+istore 1
+goto L_start_1
+L_end_2:
+Итог: успешно

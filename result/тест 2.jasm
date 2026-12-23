@@ -1,0 +1,69 @@
+bipush 1
+istore 1
+bipush 0
+istore 2
+bipush 5
+istore 3
+L_start_1:
+iload 1
+bipush 0
+if_icmpgt L_true_0
+iconst_0
+goto L_end_1
+L_true_0:
+iconst_1
+L_end_1:
+istore 8
+iload 2
+bipush 0
+if_icmpeq L_true_2
+iconst_0
+goto L_end_3
+L_true_2:
+iconst_1
+L_end_3:
+istore 9
+iload 8
+iload 9
+ior
+istore 10
+iload 10
+iconst_1
+ixor
+istore 11
+iload 3
+bipush 5
+if_icmpge L_true_4
+iconst_0
+goto L_end_5
+L_true_4:
+iconst_1
+L_end_5:
+istore 12
+iload 1
+bipush 0
+if_icmplt L_true_6
+iconst_0
+goto L_end_7
+L_true_6:
+iconst_1
+L_end_7:
+istore 13
+iload 12
+iload 13
+ixor
+istore 14
+iload 11
+iload 14
+iand
+istore 15
+iload 15
+ifeq L_end_2
+iload 3
+bipush 1
+isub
+istore 17
+iload 17
+istore 3
+goto L_start_1
+L_end_2:

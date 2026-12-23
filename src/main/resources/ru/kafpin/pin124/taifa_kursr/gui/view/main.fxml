@@ -1,16 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<?import javafx.scene.control.Button?>
-<VBox alignment="CENTER" spacing="20.0" xmlns:fx="http://javafx.com/fxml"
-      fx:controller="ru.kafpin.pin124.taifa_kursr.gui.controller.MainController">
-    <padding>
-        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
-    </padding>
+<BorderPane prefHeight="650" prefWidth="1000" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/27.0.1.1" fx:controller="ru.kafpin.pin124.taifa_kursr.gui.controller.MainController">
 
-    <Label fx:id="welcomeText"/>
-    <Button text="Hello!" onAction="#onHelloButtonClick"/>
-</VBox>
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="6">
+            <padding>
+                <Insets bottom="6" left="6" right="6" top="6" />
+            </padding>
+            <Button fx:id="btnOpen" onAction="#onOpen" text="Открыть (↓)" />
+            <Button fx:id="btnLex" onAction="#onLex" text="Запуск ЛА" />
+            <Button fx:id="btnParse" onAction="#onParse" text="Запуск СА" />
+            <Button fx:id="btnExport" onAction="#onExport" text="Сохранить (↑)" />
+            <Button fx:id="btnClear" onAction="#onClear" text="Очистить (X)" />
+            <ComboBox fx:id="fontSizeBox" onAction="#onFontSizeChanged"/>
+        </HBox>
+    </top>
+
+    <center>
+        <SplitPane dividerPositions="0.35">
+            <VBox spacing="4">
+                <padding>
+                    <Insets bottom="6" left="6" right="6" top="6" />
+                </padding>
+                <Label fx:id="codeText" text="Исходный код:" />
+                <TextArea fx:id="codeArea" wrapText="false" VBox.vgrow="ALWAYS" />
+            </VBox>
+            <VBox spacing="4">
+                <padding>
+                    <Insets bottom="6" left="6" right="6" top="6" />
+                </padding>
+                <Label fx:id="logText" text="Результат + логи:" />
+                <TextArea fx:id="logArea" editable="false" VBox.vgrow="ALWAYS" />
+            </VBox>
+        </SplitPane>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER_LEFT" spacing="4">
+            <padding>
+                <Insets bottom="6" left="6" right="6" top="6" />
+            </padding>
+            <TextField fx:id="statusField" editable="false" text="Готово" HBox.hgrow="ALWAYS" />
+        </HBox>
+    </bottom>
+</BorderPane>
